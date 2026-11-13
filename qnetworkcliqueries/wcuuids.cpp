@@ -18,15 +18,19 @@ WCUUIDs::WCUUIDs()
 
 void WCUUIDs::addUUID(QString uuid)
 {
+    QMutexLocker l(&_mutex);
     qDebug() << Q_FUNC_INFO << uuid << _lstUUIDs;
     if ( !_lstUUIDs.contains(uuid) )
         _lstUUIDs.append(uuid);
+    _fallos[uuid] = 0;
 }
 
 void WCUUIDs::removeUUID(QString uuid)
 {
-   qDebug() << Q_FUNC_INFO << uuid << _lstUUIDs;
+    QMutexLocker l(&_mutex);
+    qDebug() << Q_FUNC_INFO << uuid << _lstUUIDs;
     _lstUUIDs.removeOne(uuid);
+    _fallos.remove(uuid);
 }
 
 void WCUUIDs::cancelUUID(QString uuid)
@@ -38,11 +42,31 @@ void WCUUIDs::cancelUUID(QString uuid)
 
 void WCUUIDs::setStillAlive(QStringList lst)
 {
-    for ( QString uuid : _lstUUIDs )
-        if ( !lst.contains( uuid ) )
-            cancelUUID(uuid);
+    //Un uuid se cancela despues de MAX_FALLOS keepAlive seguidos sin respuesta, no al primero,
+    //para que la pagina pueda recargarse (y conservar su uuid) sin que se cancele su tarea
+    QStringList cancelar;
+    {
+        QMutexLocker l(&_mutex);
+        for ( const QString &uuid : std::as_const(_lstUUIDs) )
+        {
+            if ( lst.contains(uuid) )
+                _fallos[uuid] = 0;
+            else if ( ++_fallos[uuid] >= MAX_FALLOS )
+                cancelar.append(uuid);
+        }
 
-    _lstUUIDs = lst;
+        //se mantiene el comportamiento anterior: los uuid que responden quedan registrados
+        for ( const QString &uuid : lst )
+            if ( !_lstUUIDs.contains(uuid) )
+            {
+                _lstUUIDs.append(uuid);
+                _fallos[uuid] = 0;
+            }
+    }
+
+    //fuera del lock: cancelUUID -> removeUUID vuelve a tomar el mutex
+    for ( const QString &uuid : std::as_const(cancelar) )
+        cancelUUID(uuid);
 }
 
 bool WCUUIDs::isAlive(QString uuid)
@@ -53,5 +77,12 @@ bool WCUUIDs::isAlive(QString uuid)
         //un uuid en blanco significa que no se ejecuta desde una pagina web. Se regresa true
         return true;
 
+    QMutexLocker l(&_mutex);
     return _lstUUIDs.contains(uuid);
+}
+
+bool WCUUIDs::hayPendientes()
+{
+    QMutexLocker l(&_mutex);
+    return !_lstUUIDs.isEmpty();
 }
