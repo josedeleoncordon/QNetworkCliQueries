@@ -16,13 +16,14 @@ WCUUIDs::WCUUIDs()
     // qDebug() << "WCUUIDs::WCUUIDs";
 }
 
-void WCUUIDs::addUUID(QString uuid)
+void WCUUIDs::addUUID(QString uuid, int maxFallos)
 {
     QMutexLocker l(&_mutex);
-    qDebug() << Q_FUNC_INFO << uuid << _lstUUIDs;
+    qDebug() << Q_FUNC_INFO << uuid << maxFallos << _lstUUIDs;
     if ( !_lstUUIDs.contains(uuid) )
         _lstUUIDs.append(uuid);
     _fallos[uuid] = 0;
+    _maxFallos[uuid] = maxFallos;
 }
 
 void WCUUIDs::removeUUID(QString uuid)
@@ -31,6 +32,7 @@ void WCUUIDs::removeUUID(QString uuid)
     qDebug() << Q_FUNC_INFO << uuid << _lstUUIDs;
     _lstUUIDs.removeOne(uuid);
     _fallos.remove(uuid);
+    _maxFallos.remove(uuid);
 }
 
 void WCUUIDs::cancelUUID(QString uuid)
@@ -42,7 +44,8 @@ void WCUUIDs::cancelUUID(QString uuid)
 
 void WCUUIDs::setStillAlive(QStringList lst)
 {
-    //Un uuid se cancela despues de MAX_FALLOS keepAlive seguidos sin respuesta, no al primero,
+    //Un uuid se cancela despues de N keepAlive seguidos sin respuesta (MAX_FALLOS o lo indicado en addUUID),
+    //no al primero,
     //para que la pagina pueda recargarse (y conservar su uuid) sin que se cancele su tarea
     QStringList cancelar;
     {
@@ -51,7 +54,7 @@ void WCUUIDs::setStillAlive(QStringList lst)
         {
             if ( lst.contains(uuid) )
                 _fallos[uuid] = 0;
-            else if ( ++_fallos[uuid] >= MAX_FALLOS )
+            else if ( ++_fallos[uuid] >= _maxFallos.value(uuid, MAX_FALLOS) )
                 cancelar.append(uuid);
         }
 
