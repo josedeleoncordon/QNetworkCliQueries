@@ -147,6 +147,8 @@ bool QueriesThreadController::consultarAgregarEquipo(QString uuid, QString ip)
 
     emitStatus();
 
+    return true; ///PRUEBA LIBERTAD
+
     if ( m_equiposenconsultaGeneral.size() >= m_maxparalelos )
     {
         // qDebug() << Q_FUNC_INFO << ip << "m_maxparalelos alcanzado, no es posible iniciar nueva consulta" << m_equiposenconsultaGeneral;

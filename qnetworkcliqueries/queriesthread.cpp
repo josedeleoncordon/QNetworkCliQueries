@@ -48,13 +48,13 @@ void QueriesThread::_emitNewInformation()
     emit newInformation();
     qDebug() << Q_FUNC_INFO << m_uuid<< "Equipos en consulta: " + QString::number( equiposEnConsulta().size() )+
                 " Equipos consultados: "+ QString::number( equiposConsultados() )+" de "+
-                QString::number( m_lstIPsMismoEquipoCounter + m_lstIPsCounter );
+                QString::number( m_lstIPsMismoEquipoCounter + m_lstIPsCounter ) << m_uuid;
 //    emit status( m_uuid,"Equipos en consulta: " + QString::number( equiposEnConsulta().size() )+
 //                 " - Equipos consultados: "+ QString::number( equiposConsultados() )+" de "+
 //                 QString::number( m_lstIPsMismoEquipoCounter + m_lstIPsCounter ) );
     qInfo() << "Equipos en consulta: " + QString::number( equiposEnConsulta().size() )+
                    " Equipos consultados: "+ QString::number( equiposConsultados() )+" de "+
-                   QString::number( m_lstIPsMismoEquipoCounter + m_lstIPsCounter );
+                   QString::number( m_lstIPsMismoEquipoCounter + m_lstIPsCounter ) << m_uuid;
     qInfo() << "Equipos en consulta" << m_equiposenconsulta;
     qDebug() << "Equipos en consulta" << m_equiposenconsulta;
 
@@ -568,15 +568,15 @@ void QueriesThread::equipoConsultado(Queries *qry)
 
     _emitNewInformation();
 
-    if ( !m_uuid.isEmpty() )
-    {
-        if ( !WCUUIDs::Instance()->isAlive( m_uuid ) && !m_detener && m_uuidcancelIfNotAlive)
-        {
-            qCDebug(queriesthread) << "QueriesThread uuid no sigue vivo. Se cancela";
-            cancelar();
-            return;
-        }
-    }
+    // if ( !m_uuid.isEmpty() )
+    // {
+    //     if ( !WCUUIDs::Instance()->isAlive( m_uuid ) && !m_detener && m_uuidcancelIfNotAlive)
+    //     {
+    //         qCDebug(queriesthread) << "QueriesThread uuid no sigue vivo. Se cancela";
+    //         cancelar();
+    //         return;
+    //     }
+    // }
 
     qCDebug(queriesthread) << qry->ip() << "Qthread *****";
 
