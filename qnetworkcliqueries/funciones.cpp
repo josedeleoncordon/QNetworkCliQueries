@@ -1665,8 +1665,12 @@ QStringList lstIPsFromPrefix(QString prefixMask, bool networkBroadcast)
     QString red = data.first();
     int mask = data.last().toInt();
 
-    if (mask < 24 || mask > 31)
+    QStringList salida;
+
+    if (mask < 24)
         return QStringList();
+    if (mask == 32)
+        return salida << red;
 
     int cantidad = std::pow(2, 32-mask);
     QList<int> lstNumeros;
@@ -1676,7 +1680,6 @@ QStringList lstIPsFromPrefix(QString prefixMask, bool networkBroadcast)
     QString redbinario = IP2Binario(red);
     redbinario = redbinario.left(mask);
 
-    QStringList salida;
     for (int c=0; c<lstNumeros.size(); c++)
     {
         bool agregar=false;

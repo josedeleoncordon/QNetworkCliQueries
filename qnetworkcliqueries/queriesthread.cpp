@@ -256,7 +256,10 @@ void QueriesThread::on_uuidCanceled(QString uuid)
 void QueriesThread::on_timer_timeOut()
 {
     if ( m_consultaSimultaneos >= m_maxparalelos )
+    {
+        qDebug() << "Agregar otro equipo a consulta paralela no es posible. m_consultaSimultaneos >= m_maxparalelos";
         return;
+    }
 
     qCDebug(queriesthread) << "m_lstIP.size()" << m_lstIP.size()
                            << "m_lstIPsMismoEquipo.size()" << m_lstIPsMismoEquipo.size();

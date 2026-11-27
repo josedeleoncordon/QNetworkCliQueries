@@ -77,7 +77,7 @@ unix {
 }
 
 #Previamente compilar libssh con soporte de DSA
-# LIBS *= -L/usr/local/lib64/ -lssh
+LIBS *= -L/usr/local/lib64/ -lssh
 
-LIBS *= -lssh
+# LIBS *= -lssh
 
